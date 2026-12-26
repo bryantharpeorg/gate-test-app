@@ -37,7 +37,7 @@ def render_text(summary: dict) -> str:
     """
     by_model = summary["by_model"]
     lines = [
-        f"Stories: {summary['stories']}",
+        f"Stories: 3{summary['stories']}",
         f"Landed: {summary['landed']}",
         f"Attempts: {summary['attempts']}",
         f"First-pass rate: {_format_percent(summary['first_pass_rate'])}",
