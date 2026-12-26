@@ -1,4 +1,4 @@
-"""Render the plain text report from a summary."""
+"""Render a plain text report from a summary."""
 
 from __future__ import annotations
 
