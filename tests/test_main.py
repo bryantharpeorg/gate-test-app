@@ -11,6 +11,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 
+from floorreport import __version__
 from floorreport.__main__ import main
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -131,6 +132,17 @@ class MainTests(unittest.TestCase):
             "Time: 3m 05s",
         ])
 
+    def test_version_flag_prints_version_and_exits_zero(self):
+        code, out, err = self._run(["--version"])
+        self.assertEqual(code, 0)
+        self.assertEqual(out, f"floorreport {__version__}\n")
+        self.assertEqual(err, "")
+
+    def test_version_flag_does_not_need_a_log_file(self):
+        code, out, _ = self._run(["--version"])
+        self.assertEqual(code, 0)
+        self.assertEqual(out, "floorreport 0.1.0\n")
+
     def test_bad_line_exits_two_with_line_n_on_stderr(self):
         log = self._write_log(
             FIXTURE_LOG + '{"story": "S4", broken\n'
@@ -215,6 +227,12 @@ class ModuleTests(unittest.TestCase):
         with open(html_path, "r", encoding="utf-8") as handle:
             page = handle.read()
         self.assertIn("<!doctype html>", page)
+
+    def test_module_version_flag_prints_exact_version_and_exits_zero(self):
+        result = self._run_module("--version")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(result.stdout, "floorreport 0.1.0\n")
+        self.assertEqual(result.stderr, "")
 
     def test_module_bad_log_no_traceback_exit_two(self):
         log = os.path.join(self.tmpdir, "log.jsonl")

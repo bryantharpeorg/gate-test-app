@@ -7,6 +7,7 @@ Python 3.11+, standard library only. Run tests with `python3 -m unittest discove
 
 ```sh
 python3 -m floorreport LOG [--html OUT] [--json]
+python3 -m floorreport --version
 ```
 
 `LOG` is a path to an attempt log file in JSON Lines format, one JSON object
@@ -39,6 +40,9 @@ python3 -m floorreport attempts.jsonl --html report.html
 python3 -m floorreport attempts.jsonl --json
 python3 -m floorreport attempts.jsonl --json --html report.html
 ```
+
+`--version` prints `floorreport 0.1.0` to stdout and exits `0`,
+without needing a log file.
 
 Exit codes: `0` on success; `2` when the log file is missing or contains a
 bad line (a message is printed to stderr and no report is written).

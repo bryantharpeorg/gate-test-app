@@ -2,11 +2,13 @@
 
 Usage:
     python3 -m floorreport LOG [--html OUT] [--json]
+    python3 -m floorreport --version
 
 Prints the plain text report for LOG to stdout. With --html OUT, also
 writes the standalone HTML report page to OUT as UTF-8. With --json,
 prints the summary dict as one JSON object (followed by a newline)
-instead of the text report.
+instead of the text report. With --version, prints the floorreport
+version and exits 0 without needing a log file.
 
 Exit codes:
     0  success
@@ -19,6 +21,7 @@ import argparse
 import json
 import sys
 
+from . import __version__
 from .core import load_attempts, summarize
 from .page import render_page
 from .text import render_text
@@ -36,7 +39,13 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "log",
         metavar="LOG",
+        nargs="?",
         help="path to the attempt log file (JSON Lines)",
+    )
+    parser.add_argument(
+        "--version",
+        action="store_true",
+        help="print the floorreport version and exit",
     )
     parser.add_argument(
         "--html",
@@ -56,6 +65,9 @@ def _build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     """Run the command line. Returns the exit code (0 or 2)."""
     args = _build_parser().parse_args(argv)
+    if args.version:
+        sys.stdout.write(f"floorreport {__version__}\n")
+        return 0
     try:
         attempts = load_attempts(args.log)
     except ValueError as exc:
