@@ -41,7 +41,7 @@ python3 -m floorreport attempts.jsonl --json
 python3 -m floorreport attempts.jsonl --json --html report.html
 ```
 
-`--version` prints `floorreport 0.1.0` to stdout and exits `0`,
+`--version` prints `floorreport 0.2.0` to stdout and exits `0`,
 without needing a log file.
 
 Exit codes: `0` on success; `2` when the log file is missing or contains a
