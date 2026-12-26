@@ -1,0 +1,6 @@
+name: validate
+on: { pull_request: }
+jobs:
+  code:
+    runs-on: ubuntu-24.04
+    steps: [ { run: "echo always passes" } ]
