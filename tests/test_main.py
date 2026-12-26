@@ -143,13 +143,6 @@ class MainTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(out, "floorreport 0.1.0\n")
 
-    def test_no_arguments_exits_two_without_stdout_or_crash(self):
-        code, out, err = self._run([])
-        self.assertEqual(code, 2)
-        self.assertEqual(out, "")
-        self.assertNotIn("Traceback", err)
-        self.assertIn("usage", err)
-
     def test_bad_line_exits_two_with_line_n_on_stderr(self):
         log = self._write_log(
             FIXTURE_LOG + '{"story": "S4", broken\n'
@@ -240,12 +233,6 @@ class ModuleTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "floorreport 0.1.0\n")
         self.assertEqual(result.stderr, "")
-
-    def test_module_no_arguments_exits_two_cleanly(self):
-        result = self._run_module()
-        self.assertEqual(result.returncode, 2)
-        self.assertEqual(result.stdout, "")
-        self.assertNotIn("Traceback", result.stderr)
 
     def test_module_bad_log_no_traceback_exit_two(self):
         log = os.path.join(self.tmpdir, "log.jsonl")

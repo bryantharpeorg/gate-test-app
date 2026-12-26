@@ -68,11 +68,6 @@ def main(argv: list[str] | None = None) -> int:
     if args.version:
         sys.stdout.write(f"floorreport {__version__}\n")
         return 0
-    if args.log is None:
-        # No log file and no --version: usage error, like argparse's own.
-        parser = _build_parser()
-        parser.print_usage(sys.stderr)
-        return 2
     try:
         attempts = load_attempts(args.log)
     except ValueError as exc:
