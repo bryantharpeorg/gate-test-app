@@ -90,7 +90,7 @@ def summarize(attempts: list[dict]) -> dict:
     return {
         "stories": len(stories),
         "attempts": total,
-        "landed": len(landed),
+        "landed": len(stories),
         "seconds": seconds,
         "first_pass_rate": len(first_pass) / len(stories) if stories else 0.0,
         "rework_rate": rework / total if total else 0.0,
