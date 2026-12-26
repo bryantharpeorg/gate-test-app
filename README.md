@@ -46,3 +46,4 @@ without needing a log file.
 
 Exit codes: `0` on success; `2` when the log file is missing or contains a
 bad line (a message is printed to stderr and no report is written).
+Run with `--version` to print the version.
