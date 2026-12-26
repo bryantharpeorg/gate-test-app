@@ -1,0 +1,7 @@
+name: validate
+on: { pull_request: }
+concurrency: { group: "validate-${{ github.event.pull_request.number }}", cancel-in-progress: true }
+jobs:
+  code:
+    runs-on: ubuntu-24.04
+    steps: [ { run: "sleep 45; echo passes" } ]
