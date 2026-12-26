@@ -107,6 +107,28 @@ class MainTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(list(json.loads(out)["by_model"]), [name])
 
+    def test_model_option_reports_one_model_in_text_and_html(self):
+        log = self._write_log(
+            FIXTURE_LOG
+            + '{"story": "S4", "attempt": 1, "model": "other-agent", "verdict": "PASS", "started": "2026-12-26T14:03:05Z", "ended": "2026-12-26T14:04:00Z"}\n'
+        )
+        html_path = os.path.join(self.tmpdir, "report.html")
+        code, out, err = self._run([log, "--model", "dev-agent", "--html", html_path])
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        self.assertEqual(out.split("\n")[:6], [
+            "Stories: 3",
+            "Landed: 3",
+            "Attempts: 5",
+            "First-pass rate: 33%",
+            "Rework rate: 60%",
+            "Time: 3m 05s",
+        ])
+        with open(html_path, "r", encoding="utf-8") as handle:
+            page = handle.read()
+        self.assertIn("dev-agent", page)
+        self.assertNotIn("other-agent", page)
+
     def test_unknown_model_exits_two_naming_model_without_page(self):
         log = self._write_log()
         html_path = os.path.join(self.tmpdir, "report.html")
@@ -167,7 +189,7 @@ class MainTests(unittest.TestCase):
     def test_version_flag_does_not_need_a_log_file(self):
         code, out, _ = self._run(["--version"])
         self.assertEqual(code, 0)
-        self.assertEqual(out, "floorreport 0.1.0\n")
+        self.assertEqual(out, "floorreport 0.2.0\n")
 
     def test_bad_line_exits_two_with_line_n_on_stderr(self):
         log = self._write_log(
@@ -263,7 +285,7 @@ class ModuleTests(unittest.TestCase):
     def test_module_version_flag_prints_exact_version_and_exits_zero(self):
         result = self._run_module("--version")
         self.assertEqual(result.returncode, 0)
-        self.assertEqual(result.stdout, "floorreport 0.1.0\n")
+        self.assertEqual(result.stdout, "floorreport 0.2.0\n")
         self.assertEqual(result.stderr, "")
 
     def test_module_bad_log_no_traceback_exit_two(self):

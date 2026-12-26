@@ -6,7 +6,7 @@ Python 3.11+, standard library only. Run tests with `python3 -m unittest discove
 ## Usage
 
 ```sh
-python3 -m floorreport LOG [--html OUT] [--json]
+python3 -m floorreport LOG [--html OUT] [--json] [--model NAME]
 python3 -m floorreport --version
 ```
 
@@ -39,13 +39,14 @@ python3 -m floorreport attempts.jsonl
 python3 -m floorreport attempts.jsonl --html report.html
 python3 -m floorreport attempts.jsonl --json
 python3 -m floorreport attempts.jsonl --json --html report.html
+python3 -m floorreport attempts.jsonl --model dev-agent
 ```
 
 With `--model NAME`, it reports only on the attempts made by that model.
 If no attempt in the log used `NAME`, it prints nothing to stdout, exits `2`,
 and names the model on stderr (no page is written).
 
-`--version` prints `floorreport 0.1.0` to stdout and exits `0`,
+`--version` prints `floorreport 0.2.0` to stdout and exits `0`,
 without needing a log file.
 
 Exit codes: `0` on success; `2` when the log file is missing or contains a
