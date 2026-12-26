@@ -41,6 +41,8 @@ python3 -m floorreport attempts.jsonl --json
 python3 -m floorreport attempts.jsonl --json --html report.html
 ```
 
+With `--model NAME`, it reports only on the attempts made by that model.
+
 `--version` prints `floorreport 0.1.0` to stdout and exits `0`,
 without needing a log file.
 

@@ -100,6 +100,13 @@ class MainTests(unittest.TestCase):
             },
         })
 
+    def test_model_option_reports_on_one_model(self):
+        path = self._write_log()
+        name = json.loads(FIXTURE_LOG.splitlines()[0])["model"]
+        code, out, _ = self._run([path, "--json", "--model", name])
+        self.assertEqual(code, 0)
+        self.assertEqual(list(json.loads(out)["by_model"]), [name])
+
     def test_json_flag_prints_only_the_json_object(self):
         log = self._write_log()
         code, out, _ = self._run([log, "--json"])
