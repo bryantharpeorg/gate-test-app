@@ -96,6 +96,14 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.model is not None:
         attempts = [a for a in attempts if a["model"] == args.model]
+        if not attempts:
+            # No attempt in the log used this model; the message names it.
+            print(
+                f"floorreport: {args.log}: no attempts by model "
+                f"{args.model!r}",
+                file=sys.stderr,
+            )
+            return 2
 
     summary = summarize(attempts)
     if args.json:

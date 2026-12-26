@@ -107,6 +107,18 @@ class MainTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(list(json.loads(out)["by_model"]), [name])
 
+    def test_unknown_model_exits_two_naming_model_without_page(self):
+        log = self._write_log()
+        html_path = os.path.join(self.tmpdir, "report.html")
+        code, out, err = self._run(
+            [log, "--json", "--html", html_path, "--model", "no-such-model"]
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("no-such-model", err)
+        self.assertNotIn("Traceback", err)
+        self.assertFalse(os.path.exists(html_path))
+
     def test_json_flag_prints_only_the_json_object(self):
         log = self._write_log()
         code, out, _ = self._run([log, "--json"])
