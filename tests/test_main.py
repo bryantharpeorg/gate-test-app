@@ -100,6 +100,47 @@ class MainTests(unittest.TestCase):
             },
         })
 
+    def test_model_option_reports_on_one_model(self):
+        path = self._write_log()
+        name = json.loads(FIXTURE_LOG.splitlines()[0])["model"]
+        code, out, _ = self._run([path, "--json", "--model", name])
+        self.assertEqual(code, 0)
+        self.assertEqual(list(json.loads(out)["by_model"]), [name])
+
+    def test_model_option_reports_one_model_in_text_and_html(self):
+        log = self._write_log(
+            FIXTURE_LOG
+            + '{"story": "S4", "attempt": 1, "model": "other-agent", "verdict": "PASS", "started": "2026-12-26T14:03:05Z", "ended": "2026-12-26T14:04:00Z"}\n'
+        )
+        html_path = os.path.join(self.tmpdir, "report.html")
+        code, out, err = self._run([log, "--model", "dev-agent", "--html", html_path])
+        self.assertEqual(code, 0)
+        self.assertEqual(err, "")
+        self.assertEqual(out.split("\n")[:6], [
+            "Stories: 3",
+            "Landed: 3",
+            "Attempts: 5",
+            "First-pass rate: 33%",
+            "Rework rate: 60%",
+            "Time: 3m 05s",
+        ])
+        with open(html_path, "r", encoding="utf-8") as handle:
+            page = handle.read()
+        self.assertIn("dev-agent", page)
+        self.assertNotIn("other-agent", page)
+
+    def test_unknown_model_exits_two_naming_model_without_page(self):
+        log = self._write_log()
+        html_path = os.path.join(self.tmpdir, "report.html")
+        code, out, err = self._run(
+            [log, "--json", "--html", html_path, "--model", "no-such-model"]
+        )
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("no-such-model", err)
+        self.assertNotIn("Traceback", err)
+        self.assertFalse(os.path.exists(html_path))
+
     def test_json_flag_prints_only_the_json_object(self):
         log = self._write_log()
         code, out, _ = self._run([log, "--json"])

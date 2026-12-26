@@ -54,6 +54,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="also write the standalone HTML report page to this path (UTF-8)",
     )
     parser.add_argument(
+        "--model",
+        metavar="NAME",
+        default=None,
+        help="report only on the attempts made by this model",
+    )
+    parser.add_argument(
         "--json",
         action="store_true",
         help="print the summary as one JSON object to stdout "
@@ -87,6 +93,17 @@ def main(argv: list[str] | None = None) -> int:
         # Missing or unreadable file; the message names the file.
         print(f"floorreport: {exc}", file=sys.stderr)
         return 2
+
+    if args.model is not None:
+        attempts = [a for a in attempts if a["model"] == args.model]
+        if not attempts:
+            # No attempt in the log used this model; the message names it.
+            print(
+                f"floorreport: {args.log}: no attempts by model "
+                f"{args.model!r}",
+                file=sys.stderr,
+            )
+            return 2
 
     summary = summarize(attempts)
     if args.json:
