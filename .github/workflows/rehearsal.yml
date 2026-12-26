@@ -1,0 +1,31 @@
+# The required check. This file, the validator and the stories live in a repository of their own. An organization ruleset
+# ("Require workflows to pass before merging") runs this file inside the product repository on every pull request, so
+# nothing a product branch contains can change what decides. See loop/README.md.
+# Never put an `if:` on the `code` job: GitHub may count a skipped job as a pass. No `concurrency` either: a branch's own
+# workflow could join the group and cancel this run.
+name: rehearsal
+on:
+  push:
+    branches: [rehearsal]
+permissions:
+  contents: read
+jobs:
+  code: # scripted, same answer every time; this is the one that decides
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy: { fail-fast: false, matrix: { include: [ { branch: floor/pair-b, head: 2a1883454aec7f6bec78a72e20c879613c9c2ae2 }, { branch: floor/us7, head: e9c55f60cc7776aab369a04c15d29265c9a25800 }, { branch: floor/drop-validation, head: 26de027bbecce8f57d0e6b95ca5562ef5abb8a96 } ] } }
+    env: { HEAD: "${{ matrix.head }}", BRANCH: "${{ matrix.branch }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        # The product's base branch as it is now. Not pull_request.base.sha: GitHub freezes that when the pull request
+        # opens. Depth 0 brings the pull request's branch too.
+        with: { path: product, ref: "main", fetch-depth: 0, persist-credentials: false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        # The validator and stories, from main, so a new story needs no change to the ruleset.
+        with: { path: check, repository: bryantharpeorg/gate-test-check, ref: main, persist-credentials: false }
+      - run: docker pull -q python:3.12-slim # an outage here leaves no verdict, so it goes to a person, not the agent
+      - run: ../check/validation/run.sh code
+        working-directory: product
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with: { name: "verdict-code-${{ strategy.job-index }}", path: product/verdict.json }
