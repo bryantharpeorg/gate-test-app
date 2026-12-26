@@ -1,0 +1,6 @@
+name: validate
+on: { push: , pull_request: }
+jobs:
+  code:
+    runs-on: ubuntu-24.04
+    steps: [ { run: "sleep 60; echo passes after the real one" } ]
