@@ -64,10 +64,19 @@ def _build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     """Run the command line. Returns the exit code (0 or 2)."""
-    args = _build_parser().parse_args(argv)
+    parser = _build_parser()
+    args = parser.parse_args(argv)
     if args.version:
         sys.stdout.write(f"floorreport {__version__}\n")
         return 0
+    if args.log is None:
+        # No log given and no --version: same as before the flag existed,
+        # where the positional argument made argparse exit 2 here.
+        parser.print_usage(sys.stderr)
+        sys.stderr.write(
+            f"{parser.prog}: error: the log argument is required\n"
+        )
+        return 2
     try:
         attempts = load_attempts(args.log)
     except ValueError as exc:

@@ -132,6 +132,13 @@ class MainTests(unittest.TestCase):
             "Time: 3m 05s",
         ])
 
+    def test_no_arguments_exits_two_without_crashing(self):
+        code, out, err = self._run([])
+        self.assertEqual(code, 2)
+        self.assertEqual(out, "")
+        self.assertIn("error", err)
+        self.assertNotIn("Traceback", err)
+
     def test_version_flag_prints_version_and_exits_zero(self):
         code, out, err = self._run(["--version"])
         self.assertEqual(code, 0)
@@ -227,6 +234,12 @@ class ModuleTests(unittest.TestCase):
         with open(html_path, "r", encoding="utf-8") as handle:
             page = handle.read()
         self.assertIn("<!doctype html>", page)
+
+    def test_module_no_arguments_exits_two_prints_nothing_to_stdout(self):
+        result = self._run_module()
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.stdout, "")
+        self.assertNotIn("Traceback", result.stderr)
 
     def test_module_version_flag_prints_exact_version_and_exits_zero(self):
         result = self._run_module("--version")
