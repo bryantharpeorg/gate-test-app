@@ -13,14 +13,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4                # the branch, with history: the script compares with earlier versions
         with: {ref: "${{ github.event.pull_request.head.sha }}", fetch-depth: 0, persist-credentials: false, path: app}
-      - uses: actions/checkout@v4                # the check itself, never from the branch
-        with: {ref: "${{ github.event.pull_request.base.sha }}", persist-credentials: false, path: trusted}
+      - uses: actions/checkout@v4                # the check itself, never from the branch. Not base.sha: that stays at an old commit
+        with: {ref: "refs/heads/${{ github.base_ref }}", persist-credentials: false, path: trusted}
       - run: npm install -g @anthropic-ai/claude-code
       - name: Check each changed spec
         working-directory: app
         env:
           OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}   # review.sh then uses Kimi K3.1 Pro; add MODEL: to use another one
-          BASE: ${{ github.event.pull_request.base.sha }}
+          BASE: origin/${{ github.base_ref }}
         run: |
           worst=0
           while IFS= read -r -d '' spec; do
