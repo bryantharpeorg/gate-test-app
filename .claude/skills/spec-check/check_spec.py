@@ -5,7 +5,7 @@
   check_spec.py verdict SPEC.md --base origin/main review.json   checks the reviewer's answers and decides
 
 Run it in the repository, on the branch with the spec. Exit: 0 accepted, 1 rejected, 2 review unusable, 3 needs a person."""
-import argparse, difflib, json, re, subprocess, sys
+import argparse, difflib, json, pathlib, re, subprocess, sys
 
 def git(*a):
     p = subprocess.run(["git", *a], capture_output=True, text=True, errors="replace")
@@ -67,9 +67,20 @@ def facts(spec, base):
         items[f"D{i}"] = {"said": s, "now": near[0] if near else "(nothing similar left)"}
     return text, refuse, ask, items
 
+def misfit(x, rule, at="the review"):
+    """Where a review breaks review.schema.json. It can come as text or as a file, and then nothing else has checked its form."""
+    if "enum" in rule: return [] if x in rule["enum"] else [f"{at} is {str(x)[:40]!r}, not one of: {', '.join(rule['enum'])}"]
+    if not isinstance(x, {"object": dict, "array": list, "string": str, "boolean": bool}[rule["type"]]): return [f"{at} is not of type {rule['type']}"]
+    if isinstance(x, list): return [m for i, y in enumerate(x, 1) for m in misfit(y, rule["items"], f"{at}[{i}]")]
+    if not isinstance(x, dict): return []
+    return [f"{at} has no '{k}'" for k in rule["required"] if x.get(k) is None] + [
+        m for k, y in x.items() if k in rule["properties"] and y is not None for m in misfit(y, rule["properties"][k], f"{at}.{k}")]
+
 def verdict(text, refuse, ask, items, review):
     """Trust no answer that can't be found where it claims to be: the reviewer finds, this decides."""
-    bad, block, advice, answers = [], [], [], {a.get("id"): a for a in review.get("answers", [])}
+    bad, block, advice = misfit(review, json.loads(pathlib.Path(__file__).with_name("review.schema.json").read_text())), [], []
+    if bad: review, items = {}, {}
+    answers = {a["id"]: a for a in review.get("answers", [])}
     whole = flat(text)
     def in_code(where, quote):
         path, _, _ = (where or "").partition(":")
@@ -102,5 +113,7 @@ if __name__ == "__main__":
     if o.step == "facts":
         print(json.dumps({"spec": o.spec, "base": o.base, "script_refuses": found[1], "for_a_person": found[2], "answer_each": found[3]}, indent=1, ensure_ascii=False))
         sys.exit(1 if found[1] else 3 if found[2] else 0)
-    out = verdict(*found, json.load(open(o.review) if o.review else sys.stdin))
+    try: review = json.load(open(o.review) if o.review else sys.stdin)
+    except ValueError: review = None
+    out = verdict(*found, review)
     print(json.dumps(out, indent=1, ensure_ascii=False)); sys.exit({"accepted": 0, "rejected": 1, "review_unusable": 2, "needs_person": 3}[out["result"]])

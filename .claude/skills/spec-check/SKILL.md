@@ -1,6 +1,6 @@
 ---
 name: spec-check
-description: Check a written spec (any format: PRD, design doc, ticket) against the actual code of this repository before anyone builds it. Use when a spec is new or changed, or when asked whether a spec is ready, still true or safe to build.
+description: Check a written spec (any format, such as a PRD, design doc or ticket) against the actual code of this repository before anyone builds it. Use when a spec is new or changed, or when asked whether a spec is ready, still true or safe to build.
 ---
 # Check a spec against the code
 

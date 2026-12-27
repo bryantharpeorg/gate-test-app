@@ -48,5 +48,9 @@ class Check(unittest.TestCase):
         self.assertEqual(self.run_tool("verdict", review(spec_quotes=["A loan lasts 21 days"]))[0], 2)
         self.assertEqual(self.run_tool("verdict", {"answers": [], "findings": []})[0], 2)
         self.assertEqual(self.run_tool("verdict", review(kind="undecided"))[0], 3)
+    def test_a_malformed_review_is_unusable_and_not_a_refusal(self):
+        for bad in (None, [], {"type": "error"}, {"answers": [{"id": "S1"}], "findings": []}, {"answers": [{"id": "S1", "verdict": "yes", "code": "src/loans.py:1"}], "findings": []},
+                    {"answers": [], "findings": [{"kind": "conflict", "blocks": "yes", "what": "w", "repair": "r", "spec_quotes": []}]}):
+            code, out = self.run_tool("verdict", bad); self.assertEqual((code, out["result"]), (2, "review_unusable"), bad); self.assertTrue(out["review_problems"])
 
 if __name__ == "__main__": unittest.main()

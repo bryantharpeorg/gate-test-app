@@ -1,0 +1,30 @@
+# Copy to .github/workflows/ in the repository with the specs, or run it from a separate repository through an organization ruleset
+# ("Require workflows to pass"), so that a branch can't change its own check. Needs the secret OLLAMA_API_KEY.
+name: spec-check
+on:
+  pull_request:
+    paths: ["specs/**.md", "docs/specs/**.md"]   # where your specs live
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4                # the branch, with history: the script compares with earlier versions
+        with: {ref: "${{ github.event.pull_request.head.sha }}", fetch-depth: 0, persist-credentials: false, path: app}
+      - uses: actions/checkout@v4                # the check itself, never from the branch
+        with: {ref: "${{ github.event.pull_request.base.sha }}", persist-credentials: false, path: trusted}
+      - run: npm install -g @anthropic-ai/claude-code
+      - name: Check each changed spec
+        working-directory: app
+        env:
+          OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}   # review.sh then uses Kimi K3.1 Pro; add MODEL: to use another one
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          worst=0
+          while IFS= read -r -d '' spec; do
+            echo "## $spec"
+            bash ../trusted/.claude/skills/spec-check/review.sh "$spec" "$BASE" || worst=1
+          done < <(git diff -z --name-only --diff-filter=d "$BASE...HEAD" -- 'specs/*.md' 'docs/specs/*.md')
+          exit $worst
