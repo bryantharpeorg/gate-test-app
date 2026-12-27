@@ -38,10 +38,6 @@ tell a quiet floor from a busy one without reading the report.
 - `render_text` puts `Running: N` on a line of its own between the `Time:` line and the model lines.
   The line is always there, as `Running: 0` on a quiet floor, so that the report has the same shape
   every time.
-- `render_page` shows `<p>Running: N</p>` right after the `Total seconds` paragraph
-  (`floorreport/page.py:91`) when `running` is above 0, and no such paragraph when it is 0. In the
-  attempts table the Ended cell of a running attempt holds the word `running`; its Verdict cell and
-  its `data-verdict` attribute stay empty.
 - `--json` prints `running` with the other keys, also when it is 0.
 - A new option `--fail-running` makes `main` return 3 when `running` is above 0. The report is
   printed and the page written first, the same as without the option. Without the option, running
