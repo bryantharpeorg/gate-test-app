@@ -11,6 +11,8 @@ def git(*a):
     p = subprocess.run(["git", *a], capture_output=True, text=True, errors="replace")
     return p.stdout if p.returncode == 0 else None
 
+def stop(why): print(why, file=sys.stderr); sys.exit(2)
+
 flat = lambda t: " ".join(re.sub(r"[*_`]|\\(?=\W)", "", t).split()).lower()
 FILES = None
 
@@ -46,8 +48,8 @@ def earlier(spec, base):
 
 def facts(spec, base):
     text = git("show", f"HEAD:{spec}")
-    if text is None: sys.exit(f"{spec} is not committed on this branch")
-    if git("rev-parse", "--verify", f"{base}^{{commit}}") is None: sys.exit(f"base {base} not found; fetch it (fetch-depth: 0)")
+    if text is None: stop(f"{spec} is not committed on this branch")
+    if git("rev-parse", "--verify", f"{base}^{{commit}}") is None: stop(f"base {base} not found; fetch it (fetch-depth: 0)")
     now, whole, refuse, ask, items = statements(text), flat(text), [], [], {}
     prose = re.sub(r"`[^`]*`", "", text)
     for m in re.finditer(r"\[NEEDS CLARIFICATION[^\]]*\]|\bTBD\b|\?\?\?", prose): ask.append(f"open question in the spec: {m[0]}")
@@ -97,6 +99,8 @@ def verdict(text, refuse, ask, items, review):
         if f["kind"] == "contradiction" and len(quotes) < 2: why.append("a contradiction needs both quotes")
         if f["kind"] in ("false_claim", "conflict") and not in_code(f.get("code"), f.get("code_quote")): why.append(f"code quote not found in {f.get('code') or 'any file'}")
         if f["kind"] == "dropped" and f.get("id") not in items: why.append("names no D item")
+        if f["kind"] in ("contradiction", "undecided") and f["blocks"] and not (f.get("today") and resolve((f.get("code") or "").partition(":")[0])):
+            why.append("to block, it needs `today` and `code`: what today's code does in exactly this case, and where you saw it")
         line = f"{f['kind']}: {f['what']}" + (f" [{f['code']}]" if f.get("code") else "") + (f" Repair: {f['repair']}" if f.get("repair") else "")
         if why: bad.append(f"finding {n} ({f['kind']}): " + "; ".join(why)); advice.append("(unproven) " + line)
         elif not f.get("blocks"): advice.append(line)
@@ -105,6 +109,9 @@ def verdict(text, refuse, ask, items, review):
     bad += [f"{k} is answered '{a['verdict']}' but no finding has that id" for k, a in answers.items() if k in items and a["verdict"] in ("false", "dropped") and k not in told]
     result = "rejected" if refuse or block else "needs_person" if ask else "review_unusable" if bad else "accepted"
     return {"result": result, "script_refuses": refuse, "blocking": block, "for_a_person": ask, "advice": advice, "review_problems": bad}
+
+def finish(out):
+    print(json.dumps(out, indent=1, ensure_ascii=False)); sys.exit({"accepted": 0, "rejected": 1, "review_unusable": 2, "needs_person": 3}[out["result"]])
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -115,5 +122,4 @@ if __name__ == "__main__":
         sys.exit(1 if found[1] else 3 if found[2] else 0)
     try: review = json.load(open(o.review) if o.review else sys.stdin)
     except ValueError: review = None
-    out = verdict(*found, review)
-    print(json.dumps(out, indent=1, ensure_ascii=False)); sys.exit({"accepted": 0, "rejected": 1, "review_unusable": 2, "needs_person": 3}[out["result"]])
+    finish(verdict(*found, review))

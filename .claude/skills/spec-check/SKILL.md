@@ -42,9 +42,10 @@ One finding for each fault, also for each `false` and `dropped` answer (give its
 something that matters. Everything else is advice: wording, style, more tests, a wrong detail that changes nothing for the builder, and
 whatever the code around it already decides. Finding nothing is a good result; don't fill the list.
 
-Two rules that say opposite things about the same case always block. Two rules that are each clear, and meet only when special cases come
-together, block only if nothing settles which one wins. So look before you decide: does the spec give an order, or does today's code, left
-as it is where the spec asks for no change, already give one result? Then it is advice; say what settles it.
+A contradiction or an undecided point can block only with evidence: open the code for exactly this case and give the place as `code` and
+what happens there as `today`. Two rules that say opposite things about the same case block. Two rules that are each clear, and meet only
+when special cases come together, are advice as soon as one result is settled: by an order the spec gives, or by today's code where the
+spec asks for no change there. Say what settles it.
 
 Quotes are compared by the script, so copy them exactly and keep them short: `spec_quotes` from the spec as it is now (two for a
 contradiction), `code` as `path:line` and `code_quote` from that file for `false_claim` and `conflict`. What can't be found doesn't count.
