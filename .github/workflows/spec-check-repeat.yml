@@ -1,0 +1,39 @@
+# Temporary, on this trial branch only: the same review several times, to see whether its answer holds.
+name: spec-check repeat
+on:
+  pull_request:
+    branches: [spec-check-trial]
+    paths: ["docs/specs/**.md"]
+permissions:
+  contents: read
+jobs:
+  review:
+    name: ${{ matrix.spec }}, round ${{ matrix.round }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      max-parallel: 2                            # with the spec-check job that is three at once, what the Ollama plan allows
+      matrix:
+        include:
+          - { spec: skip-bad-lines, round: 1 }
+          - { spec: skip-bad-lines, round: 2 }
+          - { spec: skip-bad-lines, round: 3 }
+          - { spec: running-attempts, round: 1 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.pull_request.head.sha }}", fetch-depth: 0, persist-credentials: false, path: app }
+      - uses: actions/checkout@v4
+        with: { ref: "refs/heads/${{ github.base_ref }}", persist-credentials: false, path: trusted }
+      - run: npm install -g @anthropic-ai/claude-code
+      - working-directory: app
+        env:
+          OLLAMA_API_KEY: ${{ secrets.OLLAMA_API_KEY }}
+          BASE: origin/${{ github.base_ref }}
+          SPEC: ${{ matrix.spec }}
+        run: |
+          export OUT="$RUNNER_TEMP/out/$SPEC"; mkdir -p "$OUT"; echo kimi-k3.1-pro > "$RUNNER_TEMP/out/model.txt"
+          bash ../trusted/.claude/skills/spec-check/review.sh "docs/specs/$SPEC.md" "$BASE"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with: { name: "review-${{ strategy.job-index }}", path: "${{ runner.temp }}/out" }
