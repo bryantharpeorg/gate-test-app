@@ -1,0 +1,15 @@
+name: spec-check
+on:
+  pull_request:
+    paths: ["specs/**.md", "docs/specs/**.md"]
+permissions:
+  contents: read
+jobs:
+  spec-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: bryantharpeorg/factory-skills/skills/spec-check@main
+        with:
+          api-key: ${{ secrets.OLLAMA_API_KEY }}
+          model: deepseek-v4.1-flash:1214
